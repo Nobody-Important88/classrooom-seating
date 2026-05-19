@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Seating App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: lightyellow;
+            margin: 0;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: darkblue;
+        }
+
+        section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid gray;
+            background: white;
+        }
+
+        .stuf {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid gray;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-green { background: green; color: white; }
+        .btn-red { background: crimson; color: white; }
+
+
+        #classroom {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .seat {
+            min-height: 70px;
+            border: 2px solid gray;
+            border-radius: 6px;
+            background: white;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .occupied {
+            background: lightblue;
+            border-color: darkblue;
+        }
+
+        .empty {
+            color: lightgray;
+        }
+
+        .name {
+            font-weight: bold;
+            color: darkblue;
+        }
+
+        .pos {
+            font-size: 0.7rem;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+  <h2>Classroom Seating Planner</h2>
+
+  <section>
+    <h3>Student Input</h3>
+
+    <div class="stuf">
+      <input type="text" id="sname" placeholder="Enter student name">
+    </div>
+  </section>
+
+  <section>
+    <h3>Controls</h3>
+
+    <div class="stuf">
+      <button class="btn-green" onclick="randomize()">Auto Assign</button>
+      <button class="btn-red" onclick="clearAll()">Clear All</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Classroom</h3>
+    <div id="classroom"></div>
+  </section>
+
+</main>
+
+<script>
+
+const SIZE = 30
+let seats = Array(SIZE).fill("")
+
+function render() {
+  const el = document.getElementById("classroom")
+  el.innerHTML = ""
+
+  for (let i = 0 ;i < SIZE ;i++) {
+    const name = seats[i]
+
+    const seat = document.createElement("div")
+    seat.className = "seat " + (name ? "occupied" : "empty")
+
+    seat.innerHTML = name
+      ? `<span class="name">${name}</span><span class="pos">Seat ${i + 1}</span>`
+      : `<span class="pos">Seat ${i + 1}<br>Empty</span>`
+
+    seat.onclick = () => {
+      const input = document.getElementById("sname").value.trim()
+
+      if (input && !name) {
+        seats[i] = input
+        document.getElementById("sname").value = ""
+      }
+      else if (name) {
+        seats[i] = ""
+      }
+
+      render()
+    }
+
+    el.appendChild(seat)
+  }
+}
+
+function clearAll() {
+  seats = Array(SIZE).fill("")
+  render()
+}
+
+function randomize() {
+  const names = prompt("Enter names separated by commas:")
+  if (!names) return
+
+  const list = names
+    .split(",")
+    .map(n => n.trim())
+    .filter(Boolean)
+
+  clearAll()
+
+  const positions = [...Array(SIZE).keys()]
+  positions.sort(() => Math.random() - 0.5)
+
+  list.forEach((name, i) => {
+    if (i < SIZE) seats[positions[i]] = name
+  })
+
+  render()
+}
+
+render()
+</script>
+</body>
+</html>
